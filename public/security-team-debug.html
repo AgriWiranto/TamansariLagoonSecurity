@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Team Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .error { color: red; background: #ffe6e6; padding: 10px; margin: 10px 0; }
+        .success { color: green; background: #e6ffe6; padding: 10px; margin: 10px 0; }
+        .info { color: blue; background: #e6f3ff; padding: 10px; margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Security Team API Debug</h1>
+    
+    <button onclick="testLogin()">1. Test Login</button>
+    <button onclick="testSecurityTeamAPI()">2. Test Security Team API</button>
+    <button onclick="goToSecurityTeam()">3. Go to Security Team Page</button>
+    <button onclick="clearOutput()">Clear Output</button>
+    
+    <div id="output"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const div = document.createElement('div');
+            div.className = type;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            output.appendChild(div);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+        }
+
+        async function testLogin() {
+            try {
+                log('🔐 Testing login...', 'info');
+                
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    log(`✅ Login successful! Token stored.`, 'success');
+                } else {
+                    log(`❌ Login failed: ${data.error || data.message}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Login error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSecurityTeamAPI() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    log('❌ No token found. Please login first.', 'error');
+                    return;
+                }
+
+                log('👥 Testing Security Team API...', 'info');
+                
+                const response = await fetch(`${API_BASE}/security-team`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const count = data.data?.length || data.length || 0;
+                    log(`✅ Security Team API successful! Members: ${count}`, 'success');
+                    log(`📋 Data structure: ${JSON.stringify(Object.keys(data), null, 2)}`, 'info');
+                    if (data.data && data.data.length > 0) {
+                        log(`👤 First member: ${JSON.stringify(data.data[0], null, 2)}`, 'info');
+                    }
+                } else {
+                    log(`❌ Security Team API failed (${response.status}): ${data.error || data.message}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Security Team API error: ${error.message}`, 'error');
+            }
+        }
+
+        function goToSecurityTeam() {
+            window.open('http://localhost:3000/security-team', '_blank');
+        }
+
+        // Auto-check token on load
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            log(`Token exists: ${!!token}`, token ? 'success' : 'error');
+            if (user) {
+                const userData = JSON.parse(user);
+                log(`User logged in: ${userData.username}`, 'success');
+            }
+        };
+    </script>
+</body>
+</html>

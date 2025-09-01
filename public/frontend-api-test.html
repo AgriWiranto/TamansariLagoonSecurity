@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend API Test</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #ccc;
+        }
+        .success { background-color: #d4edda; border-left-color: #28a745; }
+        .error { background-color: #f8d7da; border-left-color: #dc3545; }
+        .info { background-color: #d1ecf1; border-left-color: #17a2b8; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background-color: #0056b3; }
+        #output { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Frontend API Connection Test</h1>
+    
+    <div>
+        <h3>Test Controls</h3>
+        <button onclick="testLogin()">Test Login</button>
+        <button onclick="testSecurityTeam()">Test Security Team API</button>
+        <button onclick="testCCTV()">Test CCTV API</button>
+        <button onclick="clearStorage()">Clear Storage</button>
+        <button onclick="checkStorage()">Check Storage</button>
+        <button onclick="clearOutput()">Clear Output</button>
+    </div>
+
+    <div id="output"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        
+        function addResult(message, type = 'info') {
+            const output = document.getElementById('output');
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            output.appendChild(div);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+        }
+
+        function checkStorage() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            addResult(`Token: ${token ? 'EXISTS' : 'NOT FOUND'}`, token ? 'success' : 'error');
+            addResult(`User: ${user ? JSON.parse(user).username : 'NOT FOUND'}`, user ? 'success' : 'error');
+        }
+
+        function clearStorage() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            addResult('Storage cleared', 'info');
+        }
+
+        async function testLogin() {
+            try {
+                addResult('Testing login...', 'info');
+                
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    addResult(`✅ Login successful! User: ${data.user.username}`, 'success');
+                } else {
+                    addResult(`❌ Login failed: ${data.error || data.message}`, 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Login error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSecurityTeam() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    addResult('❌ No token found. Please login first.', 'error');
+                    return;
+                }
+
+                addResult('Testing Security Team API...', 'info');
+                
+                const response = await fetch(`${API_BASE}/security-team`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const count = data.data?.length || data.length || 0;
+                    addResult(`✅ Security Team API successful! Members: ${count}`, 'success');
+                } else {
+                    addResult(`❌ Security Team API failed: ${data.error || data.message}`, 'error');
+                }
+            } catch (error) {
+                addResult(`❌ Security Team API error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testCCTV() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    addResult('❌ No token found. Please login first.', 'error');
+                    return;
+                }
+
+                addResult('Testing CCTV API...', 'info');
+                
+                const response = await fetch(`${API_BASE}/cctv`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const count = data.data?.length || data.length || 0;
+                    addResult(`✅ CCTV API successful! Cameras: ${count}`, 'success');
+                } else {
+                    addResult(`❌ CCTV API failed: ${data.error || data.message}`, 'error');
+                }
+            } catch (error) {
+                addResult(`❌ CCTV API error: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-check storage on load
+        window.onload = function() {
+            addResult('Page loaded. Checking storage...', 'info');
+            checkStorage();
+        };
+    </script>
+</body>
+</html>

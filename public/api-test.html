@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>API Connectivity Test</h1>
+    <div id="results"></div>
+    
+    <script>
+        const results = document.getElementById('results');
+        
+        async function testAPI() {
+            results.innerHTML += '<p>🧪 Starting API tests...</p>';
+            
+            try {
+                // Test 1: Direct fetch to backend
+                results.innerHTML += '<p>📡 Testing Officers endpoint...</p>';
+                const response = await fetch('http://localhost:5000/api/patrol-management/officers-test');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                results.innerHTML += `<p>✅ Officers API success: ${data.success}, ${data.data.length} officers</p>`;
+                
+                // Test 2: Routes
+                results.innerHTML += '<p>📡 Testing Routes endpoint...</p>';
+                const routesResponse = await fetch('http://localhost:5000/api/patrol-management/routes-test');
+                const routesData = await routesResponse.json();
+                results.innerHTML += `<p>✅ Routes API success: ${routesData.success}, ${routesData.data.length} routes</p>`;
+                
+                // Test 3: Schedules
+                results.innerHTML += '<p>📡 Testing Schedules endpoint...</p>';
+                const schedulesResponse = await fetch('http://localhost:5000/api/patrol-management/schedules-test');
+                const schedulesData = await schedulesResponse.json();
+                results.innerHTML += `<p>✅ Schedules API success: ${schedulesData.success}, ${schedulesData.data.length} schedules</p>`;
+                
+                results.innerHTML += '<p>🎉 All API tests passed!</p>';
+                
+            } catch (error) {
+                results.innerHTML += `<p>❌ API test failed: ${error.message}</p>`;
+                console.error('API Test Error:', error);
+            }
+        }
+        
+        // Auto-run test when page loads
+        testAPI();
+    </script>
+</body>
+</html>

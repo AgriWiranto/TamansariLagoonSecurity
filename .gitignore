@@ -1,0 +1,266 @@
+# Real-Time Emergency Detection System .gitignore
+
+# ===========================
+# Dependencies
+# ===========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+/.pnp
+.pnp.js
+
+# ===========================
+# Python Dependencies
+# ===========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ===========================
+# Virtual Environments
+# ===========================
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+yolo_env/
+*/venv/
+*/env/
+
+# ===========================
+# Environment Variables
+# ===========================
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.example.local
+backend/.env
+backend/.env.local
+backend/.env.production
+
+# ===========================
+# React Build & Cache
+# ===========================
+/build
+/coverage
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+
+# ===========================
+# Testing
+# ===========================
+*.lcov
+.nyc_output
+coverage/
+*.coverage
+.coverage
+.pytest_cache/
+htmlcov/
+.tox/
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+
+# ===========================
+# Logs
+# ===========================
+logs/
+*.log
+backend/logs/
+*.log.*
+log/
+
+# ===========================
+# Database
+# ===========================
+*.sqlite
+*.sqlite3
+*.db
+database/backups/
+*.sql.backup
+dump.sql
+
+# ===========================
+# Uploads & Media
+# ===========================
+uploads/
+/uploads/*
+backend/uploads/
+public/uploads/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.tiff
+*.svg
+*.webp
+*.mp4
+*.avi
+*.mov
+*.wmv
+*.flv
+*.mkv
+!public/logo192.png
+!public/logo512.png
+!public/favicon.ico
+!docs/images/
+!README_assets/
+
+# ===========================
+# YOLO Models & Data
+# ===========================
+Real-Time-Smoke-Fire-Detection-YOLO11/models/*.pt
+Real-Time-Smoke-Fire-Detection-YOLO11/models/*.onnx
+Real-Time-Smoke-Fire-Detection-YOLO11/models/*.engine
+Real-Time-Smoke-Fire-Detection-YOLO11/data/
+Real-Time-Smoke-Fire-Detection-YOLO11/datasets/
+Real-Time-Smoke-Fire-Detection-YOLO11/runs/
+Real-Time-Smoke-Fire-Detection-YOLO11/weights/
+*.weights
+*.cfg
+*.names
+train_data/
+test_data/
+validation_data/
+
+# ===========================
+# Temporary Files
+# ===========================
+tmp/
+temp/
+.tmp/
+.temp/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# ===========================
+# OS Generated Files
+# ===========================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+*.lnk
+
+# ===========================
+# IDE & Editor Files
+# ===========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-*
+.atom/
+*.code-workspace
+.history/
+.vs/
+
+# ===========================
+# Security & Credentials
+# ===========================
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+config/keys/
+secrets/
+credentials/
+.secrets/
+auth.json
+service-account.json
+
+# ===========================
+# PM2 & Process Management
+# ===========================
+.pm2/
+pids/
+*.pid
+*.seed
+*.pid.lock
+ecosystem.config.js.backup
+
+# ===========================
+# SSL Certificates
+# ===========================
+ssl/
+certs/
+*.csr
+
+# ===========================
+# Backup Files
+# ===========================
+*.backup
+*.bak
+*.old
+backups/
+backup/
+*.tar.gz
+*.zip
+*.rar
+
+# ===========================
+# Docker
+# ===========================
+.dockerignore
+Dockerfile.backup
+docker-compose.override.yml
+.docker/
+
+# ===========================
+# Application Specific
+# ===========================
+config.backup.js
+config.old.js
+test_images/
+test_videos/
+sample_data/
+reports/
+*.report
+
+# ===========================
+# Ignore but track some files
+# ===========================
+!.gitkeep
+!.env.example
+!.env.template
+!docs/images/.gitkeep
+!uploads/.gitkeep

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Team DataGrid Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .result { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .warning { background: #fff3cd; color: #856404; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        pre { background: #f8f9fa; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Security Team DataGrid Debug</h1>
+    
+    <div>
+        <button onclick="testAuth()">1. Test Authentication</button>
+        <button onclick="testSecurityAPI()">2. Test Security Team API</button>
+        <button onclick="testDataStructure()">3. Test Data Structure</button>
+        <button onclick="clearResults()">Clear Results</button>
+    </div>
+    
+    <div id="results"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        
+        function addResult(message, type = 'info', data = null) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.innerHTML = `
+                <strong>${new Date().toLocaleTimeString()}</strong>: ${message}
+                ${data ? `<pre>${JSON.stringify(data, null, 2)}</pre>` : ''}
+            `;
+            results.appendChild(div);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        async function testAuth() {
+            try {
+                addResult('🔐 Testing authentication...', 'info');
+                
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    addResult('✅ Authentication successful', 'success', {
+                        user: data.user.username,
+                        tokenPreview: data.token.substring(0, 20) + '...'
+                    });
+                } else {
+                    addResult('❌ Authentication failed', 'error', data);
+                }
+            } catch (error) {
+                addResult('❌ Authentication error', 'error', { error: error.message });
+            }
+        }
+
+        async function testSecurityAPI() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    addResult('❌ No token found. Please authenticate first.', 'error');
+                    return;
+                }
+
+                addResult('📡 Testing Security Team API...', 'info');
+                
+                const response = await fetch(`${API_BASE}/security-team`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const members = data.data || data;
+                    addResult('✅ Security Team API successful', 'success', {
+                        memberCount: members.length,
+                        responseStructure: Object.keys(data),
+                        firstMember: members[0] || null
+                    });
+                    
+                    // Store for next test
+                    window.securityTeamData = members;
+                } else {
+                    addResult('❌ Security Team API failed', 'error', data);
+                }
+            } catch (error) {
+                addResult('❌ Security Team API error', 'error', { error: error.message });
+            }
+        }
+
+        async function testDataStructure() {
+            try {
+                if (!window.securityTeamData) {
+                    addResult('❌ No security team data available. Run API test first.', 'error');
+                    return;
+                }
+
+                addResult('🔍 Analyzing data structure for DataGrid compatibility...', 'info');
+                
+                const members = window.securityTeamData;
+                const analysis = {
+                    totalMembers: members.length,
+                    fieldsAnalysis: {},
+                    idAnalysis: {},
+                    duplicates: {
+                        ids: [],
+                        badges: [],
+                        names: []
+                    }
+                };
+
+                // Analyze fields
+                if (members.length > 0) {
+                    analysis.fieldsAnalysis = Object.keys(members[0]);
+                }
+
+                // Analyze IDs
+                const ids = members.map(m => m.id);
+                const badges = members.map(m => m.badge_number);
+                const names = members.map(m => `${m.first_name}-${m.last_name}`);
+
+                analysis.idAnalysis = {
+                    allIds: ids,
+                    allBadges: badges,
+                    allNames: names,
+                    hasNullIds: ids.includes(null) || ids.includes(undefined),
+                    hasEmptyIds: ids.includes('') || ids.includes(0)
+                };
+
+                // Check duplicates
+                analysis.duplicates.ids = ids.filter((id, index) => ids.indexOf(id) !== index);
+                analysis.duplicates.badges = badges.filter((badge, index) => badges.indexOf(badge) !== index);
+                analysis.duplicates.names = names.filter((name, index) => names.indexOf(name) !== index);
+
+                // Test getRowId function simulation
+                const getRowIdResults = members.map((member, index) => {
+                    let rowId;
+                    if (member?.id !== undefined && member?.id !== null) {
+                        rowId = String(member.id);
+                    } else if (member?.badge_number) {
+                        rowId = `badge_${member.badge_number}`;
+                    } else {
+                        const email = member?.email || '';
+                        const name = `${member?.first_name || ''}_${member?.last_name || ''}`;
+                        const timestamp = Date.now();
+                        rowId = `member_${name}_${email.replace('@', '_at_')}_${timestamp}`;
+                    }
+                    
+                    return {
+                        index,
+                        originalId: member.id,
+                        generatedRowId: rowId,
+                        member: {
+                            id: member.id,
+                            first_name: member.first_name,
+                            last_name: member.last_name,
+                            badge_number: member.badge_number
+                        }
+                    };
+                });
+
+                analysis.getRowIdTest = getRowIdResults;
+
+                if (analysis.duplicates.ids.length === 0 && 
+                    analysis.duplicates.badges.length === 0 && 
+                    !analysis.idAnalysis.hasNullIds && 
+                    !analysis.idAnalysis.hasEmptyIds) {
+                    addResult('✅ Data structure looks good for DataGrid', 'success', analysis);
+                } else {
+                    addResult('⚠️ Potential DataGrid issues found', 'warning', analysis);
+                }
+                
+            } catch (error) {
+                addResult('❌ Data structure analysis error', 'error', { error: error.message });
+            }
+        }
+
+        // Auto-check authentication on load
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (token && user) {
+                const userData = JSON.parse(user);
+                addResult(`🔐 Found stored authentication for user: ${userData.username}`, 'info');
+            } else {
+                addResult('🔐 No stored authentication found', 'warning');
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Update Test - Security Lagoon</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-result {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+        .test-result.success {
+            background-color: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+        .test-result.error {
+            background-color: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+        .test-result.warning {
+            background-color: #fff3cd;
+            border-left-color: #ffc107;
+            color: #856404;
+        }
+        .test-result.info {
+            background-color: #d1ecf1;
+            border-left-color: #17a2b8;
+            color: #0c5460;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        form {
+            display: grid;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        label {
+            font-weight: bold;
+        }
+        input, select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .form-group {
+            display: grid;
+            gap: 5px;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛠️ User Update Test - Security Lagoon</h1>
+        
+        <div class="info test-result">
+            <strong>Test Purpose:</strong><br>
+            Testing user update functionality to ensure undefined values are handled properly.<br>
+            This test addresses the "Bind parameters must not contain undefined" error.
+        </div>
+
+        <h2>Authentication</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username:</label>
+                <input type="text" id="username" value="agri" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" value="123456" required>
+            </div>
+            <button type="submit">🔑 Login</button>
+        </form>
+
+        <h2>User Update Test</h2>
+        <form id="updateForm">
+            <div class="form-group">
+                <label for="userId">User ID to Update:</label>
+                <input type="number" id="userId" value="1" required>
+            </div>
+            <div class="form-group">
+                <label for="firstName">First Name:</label>
+                <input type="text" id="firstName" value="Agriawan" required>
+            </div>
+            <div class="form-group">
+                <label for="lastName">Last Name:</label>
+                <input type="text" id="lastName" value="Wiranto" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" value="agriawan.wiranto@security.com" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone (optional):</label>
+                <input type="text" id="phone" value="+62812-3456-7890">
+            </div>
+            <div class="form-group">
+                <label for="role">Role:</label>
+                <select id="role" required>
+                    <option value="admin">Admin</option>
+                    <option value="manager">Manager</option>
+                    <option value="security">Security</option>
+                    <option value="user">User</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="isActive">Is Active:</label>
+                <select id="isActive" required>
+                    <option value="1">Active</option>
+                    <option value="0">Inactive</option>
+                </select>
+            </div>
+            <button type="submit">📝 Update User</button>
+        </form>
+
+        <h2>Test Results</h2>
+        <button onclick="clearResults()">🗑️ Clear Results</button>
+        <button onclick="testWithMissingFields()">🚨 Test with Missing Fields</button>
+        <button onclick="testWithUndefinedValues()">⚠️ Test with Undefined Values</button>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        let authToken = null;
+
+        function addResult(type, title, message, data = null) {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${type}`;
+            
+            let content = `<strong>${title}</strong><br>${message}`;
+            if (data) {
+                content += `<br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+            
+            resultDiv.innerHTML = content;
+            resultsDiv.appendChild(resultDiv);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    addResult('success', '✅ Login Successful', `Welcome ${data.user.first_name}! Token saved for testing.`);
+                } else {
+                    addResult('error', '❌ Login Failed', data.error || 'Login failed');
+                }
+            } catch (error) {
+                addResult('error', '❌ Login Error', `Connection error: ${error.message}`);
+            }
+        });
+
+        // Update form handler
+        document.getElementById('updateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!authToken) {
+                addResult('warning', '⚠️ Authentication Required', 'Please login first before testing user update.');
+                return;
+            }
+
+            const userId = document.getElementById('userId').value;
+            const updateData = {
+                first_name: document.getElementById('firstName').value,
+                last_name: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                role: document.getElementById('role').value,
+                is_active: parseInt(document.getElementById('isActive').value)
+            };
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/users/${userId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    addResult('success', '✅ User Update Successful', 'User updated without undefined parameter errors!', data);
+                } else {
+                    addResult('error', '❌ User Update Failed', data.error || `HTTP ${response.status}`, data);
+                }
+            } catch (error) {
+                addResult('error', '❌ Update Error', `Connection error: ${error.message}`);
+            }
+        });
+
+        // Test with missing fields
+        async function testWithMissingFields() {
+            if (!authToken) {
+                addResult('warning', '⚠️ Authentication Required', 'Please login first.');
+                return;
+            }
+
+            const incompleteData = {
+                first_name: "Test",
+                // Missing last_name and email intentionally
+                role: "user",
+                is_active: 1
+            };
+
+            try {
+                const response = await fetch('http://localhost:5000/api/users/1', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(incompleteData)
+                });
+
+                const data = await response.json();
+
+                if (response.status === 400) {
+                    addResult('success', '✅ Validation Test Passed', 'Server correctly rejected incomplete data', data);
+                } else {
+                    addResult('warning', '⚠️ Validation Test', `Unexpected response: ${response.status}`, data);
+                }
+            } catch (error) {
+                addResult('error', '❌ Validation Test Error', `Error: ${error.message}`);
+            }
+        }
+
+        // Test with undefined values (simulated)
+        async function testWithUndefinedValues() {
+            if (!authToken) {
+                addResult('warning', '⚠️ Authentication Required', 'Please login first.');
+                return;
+            }
+
+            // Simulate undefined by not setting some properties
+            const dataWithUndefined = {
+                first_name: "Test",
+                last_name: "User", 
+                email: "test@example.com",
+                // phone is intentionally omitted (will be undefined)
+                role: "user",
+                is_active: 1
+            };
+
+            try {
+                const response = await fetch('http://localhost:5000/api/users/1', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(dataWithUndefined)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    addResult('success', '✅ Undefined Values Test Passed', 'Server handled undefined values correctly', data);
+                } else {
+                    addResult('error', '❌ Undefined Values Test Failed', data.error || `HTTP ${response.status}`, data);
+                }
+            } catch (error) {
+                addResult('error', '❌ Undefined Values Test Error', `Error: ${error.message}`);
+            }
+        }
+
+        // Auto-run basic test when page loads
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                addResult('info', '🎯 Test Ready', 'User update test page loaded. Please login first, then try updating a user.');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
